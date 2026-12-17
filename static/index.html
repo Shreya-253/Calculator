@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Calculator · Violet Dusk</title>
+  <style>
+    /* Violet Dusk palette */
+    :root {
+      --plum:  #502D55;
+      --mauve: #935073;
+      --peach: #F6DBC0;
+      --cream: #F8F4E9;
+
+      /* Darker shades of the palette, used only for the backdrop */
+      --ink:    #170d1b;   /* deepest background */
+      --glow-a: #2e1a32;   /* plum glow, top left */
+      --glow-b: #361e30;   /* mauve glow, bottom right */
+
+      --muted: rgba(248, 244, 233, .68);
+      --line:  rgba(246, 219, 192, .18);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px 16px;
+      color: var(--cream);
+      font: 16px/1.45 "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse at 28% 8%,  var(--glow-a) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 90%, var(--glow-b) 0%, transparent 50%),
+        var(--ink);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 24px 24px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, rgba(80, 45, 85, .45), rgba(23, 13, 27, .6));
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(248, 244, 233, .08);
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+
+    /* The gradient strip from the palette */
+    .bar {
+      height: 10px;
+      margin: 14px 8px 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--plum), var(--mauve), var(--peach), var(--cream));
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    }
+
+    .field { margin-top: 14px; }
+
+    label {
+      display: block;
+      margin: 0 0 6px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 18px;
+      font: inherit;
+      color: var(--cream);
+      background: rgba(18, 10, 22, .55);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    input::placeholder { color: rgba(248, 244, 233, .5); }
+    input:focus-visible, select:focus-visible, button:focus-visible {
+      outline: 2px solid var(--peach);
+      outline-offset: 2px;
+    }
+    input:focus-visible, select:focus-visible { border-color: var(--peach); }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 44px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%23F6DBC0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 18px center;
+    }
+    option, optgroup { background: #1f1224; color: var(--cream); }
+
+    .hint {
+      margin: 12px 16px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hint b { color: var(--peach); font-weight: 600; }
+
+    .btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      font: inherit;
+      font-weight: 700;
+      color: #2a1530;
+      background: linear-gradient(90deg, var(--peach), var(--cream));
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(147, 80, 115, .45);
+      transition: filter .15s, transform .15s;
+    }
+    .btn:hover  { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .result {
+      display: flex;
+      align-items: center;
+      min-height: 64px;
+      margin-top: 20px;
+      padding: 14px 20px;
+      font-size: 26px;
+      font-weight: 700;
+      word-break: break-all;
+      background: rgba(18, 10, 22, .45);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+    }
+    .result.empty { font-size: 15px; font-weight: 400; color: var(--muted); }
+    .result.error {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--peach);
+      background: rgba(147, 80, 115, .22);
+      border-color: var(--mauve);
+    }
+
+    .hist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 24px 4px 8px 16px;
+    }
+    h2 { margin: 0; font-size: 14px; font-weight: 500; color: var(--muted); }
+
+    .link {
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--peach);
+      background: none;
+      border: 0;
+      border-radius: 8px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    ul { list-style: none; margin: 0; padding: 0; max-height: 190px; overflow: auto; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      padding: 9px 16px;
+      font-size: 14px;
+      background: rgba(80, 45, 85, .35);
+      border-radius: 14px;
+    }
+    li .expr { color: var(--muted); word-break: break-all; }
+    li .res  { color: var(--peach); font-weight: 600; word-break: break-all; text-align: right; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Calculator</h1>
+    <div class="bar" aria-hidden="true"></div>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="op">Operation</label>
+        <select id="op"></select>
+      </div>
+
+      <div class="field">
+        <label for="a" id="labelA">First number</label>
+        <input id="a" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 12, pi, ans">
+      </div>
+
+      <div class="field" id="boxB">
+        <label for="b">Second number</label>
+        <input id="b" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 3">
+      </div>
+
+      <p class="hint" id="opHint" hidden></p>
+      <p class="hint">You can type <b>pi</b>, <b>e</b>, <b>tau</b> or <b>ans</b> (the previous result). Trig uses degrees.</p>
+
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+
+    <div id="result" class="result empty" role="status" aria-live="polite">Result appears here</div>
+
+    <div class="hist-head">
+      <h2>History</h2>
+      <button class="link" id="clear" type="button">Clear</button>
+    </div>
+    <ul id="history"></ul>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const CONSTANTS = { pi: Math.PI, e: Math.E, tau: 2 * Math.PI };
+
+    // Friendlier names shown in the dropdown. The value sent to Python stays the same key.
+    const LABELS = {
+      "e": "e  (e to the power x)", "!": "!  (factorial)", "%": "%  (a percent of b)",
+      "//": "//  (floor divide)", "^": "^  (power)", "root": "root  (b-th root)",
+      "ln": "ln  (natural log)", "npr": "nPr", "ncr": "nCr", "fibo": "fibo  (Fibonacci)",
+    };
+    const HINTS = {
+      "%": "a percent of b. Example: 15 and 200 gives 30.",
+      "root": "The b-th root of a. Example: 27 and 3 gives 3.",
+      "e": "Raises e to the power of the number.",
+      "!": "Factorial of a whole number.",
+      "npr": "Permutations: n is the first number, r the second.",
+      "ncr": "Combinations: n is the first number, r the second.",
+      "sin": "Angle in degrees.", "cos": "Angle in degrees.", "tan": "Angle in degrees.",
+      "fibo": "The n-th Fibonacci number.",
+      "//": "Divides and rounds down.",
+    };
+
+    let unary = new Set();
+    let last = null;   // previous result, used by "ans"
+
+    const show = v => String(+Number(v).toPrecision(10));
+
+    function setResult(text, kind) {
+      const out = $("result");
+      out.className = "result" + (kind ? " " + kind : "");
+      out.textContent = kind === "error" ? "⚠ " + text : text;
+    }
+
+    // Returns { v } for a good number or { err } with a message.
+    function parse(text, label) {
+      const t = text.trim().toLowerCase();
+      if (t === "") return { err: `Enter the ${label}.` };
+      if (t === "ans") return last === null ? { err: "No previous answer yet." } : { v: last };
+      if (Object.hasOwn(CONSTANTS, t)) return { v: CONSTANTS[t] };
+      const n = Number(t);
+      return Number.isFinite(n) ? { v: n } : { err: `"${text.trim()}" is not a number.` };
+    }
+
+    function updateInputs() {
+      const op = $("op").value;
+      const isUnary = unary.has(op);
+      $("boxB").hidden = isUnary;
+      $("labelA").textContent = isUnary ? "Number" : "First number";
+      const hint = HINTS[op] || "";
+      $("opHint").textContent = hint;
+      $("opHint").hidden = !hint;
+    }
+
+    function addGroup(select, label, items) {
+      const g = document.createElement("optgroup");
+      g.label = label;
+      for (const key of items) {
+        const o = document.createElement("option");
+        o.value = key;
+        o.textContent = LABELS[key] || key;
+        g.appendChild(o);
+      }
+      select.appendChild(g);
+    }
+
+    async function loadOps() {
+      try {
+        const res = await fetch("/api/ops");
+        const data = await res.json();
+        unary = new Set(data.unary);
+        $("op").replaceChildren();
+        addGroup($("op"), "Two numbers", data.binary);
+        addGroup($("op"), "One number", data.unary);
+        updateInputs();
+      } catch {
+        setResult("Can't reach the server. Start app.py and open this page from it.", "error");
+      }
+    }
+
+    async function calculate() {
+      const op = $("op").value;
+      if (!op) return;
+      const isUnary = unary.has(op);
+
+      const A = parse($("a").value, isUnary ? "number" : "first number");
+      if (A.err) return setResult(A.err, "error");
+      let b = 0;
+      if (!isUnary) {
+        const B = parse($("b").value, "second number");
+        if (B.err) return setResult(B.err, "error");
+        b = B.v;
+      }
+
+      let res, data;
+      try {
+        res = await fetch("/api/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ op, a: A.v, b }),
+        });
+        data = await res.json();
+      } catch {
+        return setResult("Can't reach the server. Is app.py running?", "error");
+      }
+
+      if (!res.ok) return setResult(data.error || "Something went wrong.", "error");
+
+      const n = Number(data.result);
+      last = Number.isFinite(n) ? n : null;
+      setResult(data.result);
+
+      const expr = op === "!" ? `${show(A.v)}!`
+                 : isUnary    ? `${op}(${show(A.v)})`
+                 :              `${show(A.v)} ${op} ${show(b)}`;
+      const li = document.createElement("li");
+      const l = document.createElement("span");
+      const r = document.createElement("span");
+      l.className = "expr"; l.textContent = expr;
+      r.className = "res";  r.textContent = "= " + data.result;
+      li.append(l, r);
+      $("history").prepend(li);
+    }
+
+    $("form").addEventListener("submit", e => { e.preventDefault(); calculate(); });
+    $("op").addEventListener("change", updateInputs);
+    $("clear").addEventListener("click", () => {
+      $("history").replaceChildren();
+      last = null;
+      setResult("Result appears here", "empty");
+    });
+
+    loadOps();
+  </script>
+</body>
+</html>
+
